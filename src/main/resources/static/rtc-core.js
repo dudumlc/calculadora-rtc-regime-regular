@@ -21,7 +21,7 @@
     'nota', 'data', 'uf', 'municipio_ibge', 'modelo', 'item', 'ncm', 'nbs', 'cst', 'cclasstrib',
     'base_calculo', 'quantidade', 'unidade', 'aliq_cbs', 'aliq_ibs_uf', 'aliq_ibs_mun',
     'is_cst', 'is_cclasstrib', 'is_base_calculo', 'is_quantidade', 'is_unidade',
-    'is_aliq_ad_valorem', 'is_aliq_ad_rem'
+    'is_aliq_ad_valorem', 'is_aliq_ad_rem', 'reg_cst', 'reg_cclasstrib'
   ];
 
   // ---------- utilitários ----------
@@ -164,6 +164,10 @@
             is: is ? num(valor(is, ['vIS'])) : null
           }
         };
+        var reg = caminho(g, ['gTribRegular']);
+        if (reg && valor(reg, ['CSTReg'])) {
+          item.tributacaoRegular = { cst: valor(reg, ['CSTReg']), cClassTrib: valor(reg, ['cClassTribReg']) };
+        }
         if (is && valor(is, ['CSTIS'])) {
           item.impostoSeletivo = {
             cst: valor(is, ['CSTIS']),
@@ -262,6 +266,12 @@
       // completa zeros à esquerda perdidos pelo Excel
       if (item.cst && item.cst.length < 3) item.cst = ('000' + item.cst).slice(-3);
       if (item.cClassTrib && item.cClassTrib.length < 6) item.cClassTrib = ('000000' + item.cClassTrib).slice(-6);
+      if (txt(r.reg_cst)) {
+        item.tributacaoRegular = {
+          cst: ('000' + soDigitos(r.reg_cst)).slice(-3),
+          cClassTrib: ('000000' + soDigitos(r.reg_cclasstrib)).slice(-6)
+        };
+      }
       if (txt(r.is_cst)) {
         item.impostoSeletivo = {
           cst: ('000' + soDigitos(r.is_cst)).slice(-3),
@@ -297,7 +307,13 @@
       ['NF-1001', '10/03/2027', 'RS', '4314902', '55', '2', '22030000', '', '000', '000001', '', '12', 'LT', '8,8', '0,05', '0,05', '000', '000001', '150,00', '12', 'LT', '10', ''],
       ['NF-1002', '10/03/2027', 'RS', '4314902', '', '1', '', '122011200', '200', '200028', '1200,00', '', '', '8,8', '0,05', '0,05', '', '', '', '', '', '', '']
     ];
-    return '﻿' + linhas.map(function (l) { return csvLinha(l); }).join('\r\n') + '\r\n';
+    return '\uFEFF' + linhas.map(function (l) { return csvLinha(completar(l)); }).join('\r\n') + '\r\n';
+  }
+
+  function completar(l) {
+    l = l.slice();
+    while (l.length < COLUNAS_MODELO.length) l.push('');
+    return l;
   }
 
   // Itens sem classificação (layout antigo) -> planilha pré-preenchida para completar
@@ -310,7 +326,7 @@
           '', '', '', '', '', '', '', '', '', '']);
       });
     });
-    return '﻿' + linhas.map(function (l) { return csvLinha(l); }).join('\r\n') + '\r\n';
+    return '\uFEFF' + linhas.map(function (l) { return csvLinha(completar(l)); }).join('\r\n') + '\r\n';
   }
 
   // ---------- requisição ----------
@@ -343,6 +359,9 @@
         quantidade: it.quantidade,
         unidade: it.unidade
       });
+      if (it.tributacaoRegular) {
+        item.tributacaoRegular = limpar({ cst: it.tributacaoRegular.cst, cClassTrib: it.tributacaoRegular.cClassTrib });
+      }
       var a = it.aliquotas || {};
       if (comAliq) {
         item.aliquotasNominais = limpar({ cbs: a.cbs, ibsEstadual: a.ibsEstadual, ibsMunicipal: a.ibsMunicipal });
@@ -491,7 +510,7 @@
         return typeof v === 'number' ? br(v) : v;
       }));
     });
-    return '﻿' + out.map(function (l) { return csvLinha(l); }).join('\r\n') + '\r\n';
+    return '\uFEFF' + out.map(function (l) { return csvLinha(l); }).join('\r\n') + '\r\n';
   }
 
   var RTC = {
