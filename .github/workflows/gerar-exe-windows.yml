@@ -1,1 +1,62 @@
 
+name: Gerar executável Windows
+
+# Rodar pela aba "Actions" do GitHub > "Gerar executável Windows" > "Run workflow".
+# O resultado (pasta com CalculadoraRTC.exe) fica para download no fim da execução, em "Artifacts".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Gerar o banco de dados
+        shell: bash
+        run: |
+          mkdir -p ./calculadora/db
+          ./mvnw flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf --batch-mode --errors
+          ls -lh ./calculadora/db
+
+      - name: Compilar a API
+        shell: bash
+        run: ./mvnw clean package -DskipTests --batch-mode
+
+      - name: Montar Java enxuto (jlink)
+        shell: bash
+        run: |
+          jlink --add-modules java.se,jdk.unsupported,jdk.zipfs,jdk.localedata,jdk.charsets,jdk.management,jdk.naming.dns,jdk.crypto.cryptoki \
+            --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output runtime
+
+      - name: Gerar o executável (jpackage)
+        shell: bash
+        run: |
+          mkdir -p pacote
+          cp target/api-regime-geral.jar pacote/
+          jpackage --type app-image --name CalculadoraRTC --app-version 1.0.0 \
+            --input pacote --main-jar api-regime-geral.jar \
+            --runtime-image runtime --dest dist --win-console \
+            --java-options "-Xmx512m" --java-options "-Dfile.encoding=UTF-8"
+          mkdir -p dist/CalculadoraRTC/calculadora/db
+          cp calculadora/db/calculadora-pro.db dist/CalculadoraRTC/calculadora/db/
+          cp desktop/LEIA-ME.txt dist/CalculadoraRTC/
+          du -sh dist/CalculadoraRTC
+
+      - name: Disponibilizar para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: CalculadoraRTC-windows
+          path: dist/CalculadoraRTC
+          retention-days: 30
