@@ -18,6 +18,13 @@ import lombok.RequiredArgsConstructor;
 public class CalculadoraTributoApplication {
     
     public static void main(String[] args) {
+        final boolean desktop = ModoDesktop.ativo();
+        if (desktop && !ModoDesktop.preparar()) {
+            return;
+        }
         SpringApplication.run(CalculadoraTributoApplication.class, args);
+        if (desktop) {
+            ModoDesktop.aoIniciar();
+        }
     }
 }

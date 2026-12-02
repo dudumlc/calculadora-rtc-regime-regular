@@ -1,0 +1,27 @@
+CALCULADORA RTC - SIMULADOR DE CBS, IBS E IMPOSTO SELETIVO
+===========================================================
+
+COMO USAR
+1. Extraia o .zip inteiro para uma pasta (ex.: Documentos\CalculadoraRTC).
+   Nao rode de dentro do .zip.
+2. De dois cliques em CalculadoraRTC.exe.
+3. Uma janela preta abre e, em alguns segundos, o navegador abre sozinho
+   na tela da calculadora (http://localhost:18080/api/index.html).
+4. Mantenha a janela preta aberta enquanto usar. Para encerrar, feche-a.
+
+ENTRADAS ACEITAS
+- XML de NF-e (55) e NFC-e (65) no layout da reforma (com grupo IBS/CBS).
+  Itens sem esse grupo (layout antigo) ficam pendentes e podem ser baixados
+  como planilha para completar CST e cClassTrib.
+- Planilha modelo (CSV) com varias notas - baixe o modelo na propria tela.
+- Digitacao manual de itens.
+
+OBSERVACOES
+- Tudo roda neste computador; nenhum dado e enviado para a internet.
+- O resultado e uma simulacao da calculadora oficial da Receita Federal
+  (github.com/ReceitaFederal/calculadora-rtc-regime-regular) e nao substitui
+  a analise fiscal.
+- Se o Windows avisar que o aplicativo nao e reconhecido, clique em
+  "Mais informacoes" > "Executar assim mesmo". Em computadores corporativos
+  a politica da TI pode bloquear a execucao.
+- Se a porta 18080 estiver ocupada por outro programa, a calculadora nao abre.
